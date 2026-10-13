@@ -2690,7 +2690,7 @@ loadPluginMetadataFromProtoBuf (char *pbPath,
 	    (pluginMetadata &&
 	     pluginMetadata->ParseFromZeroCopyStream (&inputStream)))
 	    success = TRUE;
-	inputStream.Close ();
+	/* the stream does not own the descriptor: fclose closes it, once */
 	fclose (pbFile);
     }
 
@@ -2752,15 +2752,37 @@ writePBFile (char *pbFilePath,
     FILE *pbFile = fopen (pbFilePath, "wb");
     if (pbFile)
     {
-	google::protobuf::io::FileOutputStream
-	    outputStream (fileno (pbFile));
-	if (pluginPB)
-	    pluginPB->SerializeToZeroCopyStream (&outputStream);
-	else
-	    pluginBriefPB->SerializeToZeroCopyStream (&outputStream);
-	outputStream.Close ();
+	Bool written;
 
-	fclose (pbFile);
+	/* The stream does not own the descriptor: flush it here and let
+	 * fclose close the descriptor, once. The stream is gone before
+	 * fclose, so its destructor has nothing left to write. */
+	{
+	    google::protobuf::io::FileOutputStream
+		outputStream (fileno (pbFile));
+
+	    if (pluginPB)
+		written = pluginPB->SerializeToZeroCopyStream (&outputStream);
+	    else
+		written = pluginBriefPB->SerializeToZeroCopyStream (&outputStream);
+
+	    if (!outputStream.Flush ())
+	    {
+		ccsWarning ("Unable to write %s: %s", pbFilePath,
+			    strerror (outputStream.GetErrno ()));
+		written = FALSE;
+	    }
+	}
+
+	if (fclose (pbFile) != 0)
+	{
+	    ccsWarning ("Unable to write %s: %s", pbFilePath, strerror (errno));
+	    written = FALSE;
+	}
+
+	/* a truncated cache entry would be read back next time */
+	if (!written)
+	    unlink (pbFilePath);
     }
 }
 #endif
