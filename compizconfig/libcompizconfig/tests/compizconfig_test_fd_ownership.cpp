@@ -132,13 +132,15 @@ TEST_F (CCSFdOwnership, IniSaveWithSectionsClosesOnce)
     EXPECT_NE (std::string::npos, contents.find ("profile = unity"));
 }
 
-/* the dump of a dictionary without sections */
+/* The dump of a dictionary without sections. iniparser counts every key
+ * without a ':' as a section, so this one has a "section:key" entry and no
+ * entry for the section itself. */
 TEST_F (CCSFdOwnership, IniSaveWithoutSectionsClosesOnce)
 {
     std::string file = dir + "/flat.ini";
     IniDictionary *d = ccsIniNew ();
 
-    iniparser_setstr (d, (char *) "profile", (char *) "unity");
+    iniparser_setstr (d, (char *) "general:profile", (char *) "unity");
 
     resetCounters ();
     ccsIniSave (d, file.c_str ());
@@ -149,7 +151,8 @@ TEST_F (CCSFdOwnership, IniSaveWithoutSectionsClosesOnce)
 
     EXPECT_EQ (0, ebadf);
     EXPECT_EQ (0, stale);
-    EXPECT_NE (std::string::npos, readFile (file).find ("profile = unity"));
+    EXPECT_NE (std::string::npos, readFile (file).find ("general:profile = unity"));
+    EXPECT_EQ (std::string::npos, readFile (file).find ("[general]"));
 }
 
 /* The plugin metadata cache: the first context writes the .pb, the second
