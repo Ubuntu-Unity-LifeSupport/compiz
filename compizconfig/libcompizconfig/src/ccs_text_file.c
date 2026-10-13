@@ -23,10 +23,12 @@
  * Sam Spilsbury <sam.spilsbury@canonical.com>
  */
 
+#include <errno.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+#include <ccs.h>
 #include <ccs-defs.h>
 #include <ccs-object.h>
 #include <ccs_text_file_interface.h>
@@ -54,13 +56,22 @@ ccsUnixTextFileReadFromStart (CCSTextFile *textFile)
     FILE		   *completedUpgrades = priv->unixFile;
 
     char		   *cuBuffer;
-    unsigned int	   cuSize;
+    long		   size;
+    size_t		   cuSize;
     size_t		   cuReadSize;
 
-    fseek (completedUpgrades, 0, SEEK_END);
-    cuSize = ftell (completedUpgrades);
-    rewind (completedUpgrades);
+    /* A file whose size cannot be measured (not seekable, or its
+     * descriptor gone) is treated like one that cannot be read. */
+    if (fseek (completedUpgrades, 0, SEEK_END) != 0 ||
+	(size = ftell (completedUpgrades)) < 0 ||
+	fseek (completedUpgrades, 0, SEEK_SET) != 0)
+    {
+	ccsWarning ("Unable to read the completed upgrades file: %s",
+		    strerror (errno));
+	return NULL;
+    }
 
+    cuSize = (size_t) size;
     cuBuffer = calloc (cuSize + 1, sizeof (char));
 
     if (!cuBuffer)
