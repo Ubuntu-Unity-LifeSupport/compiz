@@ -67,7 +67,10 @@ ini_file_lock (const char *fileName, Bool exclusive)
 
     lock = malloc (sizeof (FileLock));
     if (!lock)
+    {
+	close (fd);
 	return NULL;
+    }
 
     lock->fd = fd;
     memset (&lockinfo, 0, sizeof (struct flock));
@@ -94,6 +97,26 @@ ini_file_unlock (FileLock *lock)
     fcntl (lock ->fd, F_SETLKW, &lockinfo);
     close (lock ->fd);
     free (lock );
+}
+
+/* For a lock whose descriptor now belongs to a stream (fdopen): release
+ * the lock and let fclose close the descriptor, once. Closing it again
+ * here would close whatever another thread opened under that number. */
+static int
+ini_file_unlock_stream (FileLock *lock, FILE *f)
+{
+    struct flock lockinfo;
+    int          ret;
+
+    memset (&lockinfo, 0, sizeof (struct flock));
+    lockinfo.l_type = F_UNLCK;
+    lockinfo.l_pid = getpid();
+
+    fcntl (fileno (f), F_SETLKW, &lockinfo);
+    ret = fclose (f);
+    free (lock);
+
+    return ret;
 }
 
 /* strlib.c following */
@@ -693,8 +716,7 @@ iniparser_dump_ini (dictionary * d, const char * file_name)
 	}
 
 	fflush (f);
-	fclose (f);
-	ini_file_unlock (lock);
+	ini_file_unlock_stream (lock, f);
 	return;
     }
 
@@ -722,8 +744,7 @@ iniparser_dump_ini (dictionary * d, const char * file_name)
     }
 
     fflush (f);
-    fclose (f);
-    ini_file_unlock (lock );
+    ini_file_unlock_stream (lock, f);
 }
 
 /*-------------------------------------------------------------------------*/
