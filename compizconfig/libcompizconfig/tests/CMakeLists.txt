@@ -30,6 +30,11 @@ add_executable (compizconfig_test_ccs_backend
 add_executable (compizconfig_test_ccs_text_file
 		${CMAKE_CURRENT_SOURCE_DIR}/compizconfig_test_ccs_text_file.cpp)
 
+# Interposes close() and fclose() for the whole program, so it stays a
+# program of its own.
+add_executable (compizconfig_test_fd_ownership
+		${CMAKE_CURRENT_SOURCE_DIR}/compizconfig_test_fd_ownership.cpp)
+
 add_executable (compizconfig_test_ccs_mock_backend_conformance
 		${CMAKE_CURRENT_SOURCE_DIR}/compizconfig_test_ccs_mock_backend_conformance.cpp)
 
@@ -123,6 +128,17 @@ target_link_libraries (compizconfig_test_ccs_text_file
                        compizconfig_ccs_text_file_mock
                        compizconfig)
 
+target_link_libraries (compizconfig_test_fd_ownership
+		       ${GTEST_BOTH_LIBRARIES}
+		       ${LIBCOMPIZCONFIG_LIBRARIES}
+                       compizconfig
+                       ${CMAKE_DL_LIBS})
+
+# the metadata cache test loads the ini backend from the build tree
+add_dependencies (compizconfig_test_fd_ownership ini)
+target_compile_definitions (compizconfig_test_fd_ownership PRIVATE
+			    INI_BACKEND_DIR="$<TARGET_FILE_DIR:ini>")
+
 target_link_libraries (compizconfig_test_ccs_upgrade_internal
 		       ${GTEST_BOTH_LIBRARIES}
 		       ${GMOCK_LIBRARY}
@@ -149,5 +165,6 @@ compiz_discover_tests (compizconfig_test_ccs_plugin COVERAGE compizconfig_ccs_pl
 compiz_discover_tests (compizconfig_test_ccs_setting COVERAGE compizconfig_ccs_setting_mock)
 compiz_discover_tests (compizconfig_test_ccs_mock_backend_conformance COVERAGE compizconfig_ccs_backend_mock)
 compiz_discover_tests (compizconfig_test_ccs_text_file COVERAGE ccs_text_file_interface compizconfig_ccs_text_file_mock)
+compiz_discover_tests (compizconfig_test_fd_ownership COVERAGE compizconfig)
 compiz_discover_tests (compizconfig_test_ccs_upgrade_internal COVERAGE ccs_settings_upgrade_internal)
 compiz_discover_tests (compizconfig_test_ccs_util COVERAGE compizconfig)
