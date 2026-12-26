@@ -1,3 +1,20 @@
+compiz (1:0.9.14.2+25.10.20250930-0ubuntu3+unity4) resolute; urgency=medium
+
+  * The screen froze for several seconds and the desktop restarted now and
+    then when a program's window disappeared at the moment it was being
+    shown; seen with the screenshot program on a busy machine. compiz asked
+    the X server about such a window, did not look whether the question
+    had been answered, and ended with an abort while it held the server.
+  * src/window.cpp: when a window is taken under management, compiz now
+    uses the server's answers about the window tree only if the calls
+    succeeded, and otherwise leaves the window alone as it already does
+    when the window's attributes cannot be read.
+  * src/window.cpp: the same code released the server on every way out but
+    one (a window that has become override-redirect); it does so there too.
+  * Unchanged: everything on the paths where the calls succeed.
+
+ -- Ubuntu Unity Life Support <mihail.rozshko@gmail.com>  Sat, 26 Dec 2026 03:11:41 +0000
+
 compiz (1:0.9.14.2+25.10.20250930-0ubuntu3+unity3) resolute; urgency=medium
 
   * compizconfig: close the plugin metadata cache file and the saved ini
