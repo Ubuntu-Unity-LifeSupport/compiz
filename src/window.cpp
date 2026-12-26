@@ -6945,8 +6945,8 @@ PrivateWindow::reparent ()
     XSetWindowAttributes attr;
     XWindowAttributes    wa;
     XWindowChanges       xwc     = XWINDOWCHANGES_INIT;
-    unsigned int         nchildren;
-    Window               *children, root_return, parent_return;
+    unsigned int         nchildren = 0;
+    Window               *children = NULL, root_return = None, parent_return = None;
     Display              *dpy    = screen->dpy ();
     Visual               *visual = DefaultVisual (screen->dpy (),
 						  screen->screenNum ());
@@ -6975,7 +6975,13 @@ PrivateWindow::reparent ()
      * reparented themselves on the server side but not
      * on the client side */
 
-    XQueryTree (dpy, id, &root_return, &parent_return, &children, &nchildren);
+    if (!XQueryTree (dpy, id, &root_return, &parent_return, &children, &nchildren))
+    {
+	XUngrabServer (dpy);
+	XSync (dpy, false);
+
+	return false;
+    }
 
     if (parent_return != root_return)
     {
@@ -6987,8 +6993,16 @@ PrivateWindow::reparent ()
     }
 
     XFree (children);
+    children  = NULL;
+    nchildren = 0;
 
-    XQueryTree (dpy, root_return, &root_return, &parent_return, &children, &nchildren);
+    if (!XQueryTree (dpy, root_return, &root_return, &parent_return, &children, &nchildren))
+    {
+	XUngrabServer (dpy);
+	XSync (dpy, false);
+
+	return false;
+    }
 
     XChangeSaveSet (dpy, id, SetModeInsert);
 
