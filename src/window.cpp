@@ -6969,7 +6969,12 @@ PrivateWindow::reparent ()
     }
 
     if (wa.override_redirect)
+    {
+	XUngrabServer (dpy);
+	XSync (dpy, false);
+
 	return false;
+    }
 
     /* Don't ever reparent windows which have ended up
      * reparented themselves on the server side but not
