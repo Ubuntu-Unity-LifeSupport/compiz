@@ -366,6 +366,10 @@ iceProcessMessages (IceConn connection)
 	SM_DEBUG (printf ("ICE connection process messages"
 			  " - error => shutting down the connection\n"));
 
+	/* CompSession::close () must not use it any more */
+	if (connected && connection == SmcGetIceConnection (smcConnection))
+	    connected = false;
+
 	IceSetShutdownNegotiation (connection, False);
 	IceCloseConnection (connection);
     }
