@@ -1,3 +1,14 @@
+compiz (1:0.9.14.2+25.10.20250930-0ubuntu3+unity5) resolute; urgency=medium
+
+  * compiz sometimes crashed when the user logged out, and a crash message
+    came at the next login. When the session manager had gone first, compiz
+    closed its connection to it, and used and closed it once more when it
+    ended itself.
+  * src/session.cpp: remember that the connection to the session manager is
+    closed when it is closed because of an error.
+
+ -- Ubuntu Unity Life Support <mihail.rozshko@gmail.com>  Mon, 28 Dec 2026 11:12:17 +0000
+
 compiz (1:0.9.14.2+25.10.20250930-0ubuntu3+unity4) resolute; urgency=medium
 
   * The screen froze for several seconds and the desktop restarted now and
