@@ -1,3 +1,14 @@
+compiz (1:0.9.14.2+25.10.20250930-0ubuntu3+unity6) resolute; urgency=medium
+
+  * compiz could crash, and the desktop restart, when the graphics mode or
+    the list of plugins changed after a window had been closed. A window
+    that was still being closed was left out when the plugins were
+    reloaded, and compiz later looked in it for things that were not there.
+  * src/screen.cpp, src/privatescreen.h: windows that are already closed
+    are let go before the plugins are reloaded.
+
+ -- Ubuntu Unity Life Support <mihail.rozshko@gmail.com>  Tue, 29 Dec 2026 20:01:10 +0000
+
 compiz (1:0.9.14.2+25.10.20250930-0ubuntu3+unity5) resolute; urgency=medium
 
   * compiz sometimes crashed when the user logged out, and a crash message
