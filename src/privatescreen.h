@@ -126,6 +126,7 @@ class WindowManager : boost::noncopyable
 
 	void eraseWindowFromMap (Window id);
 	void removeDestroyed ();
+	void releaseDestroyed ();
 
 	void updateClientList (PrivateScreen& ps);
 

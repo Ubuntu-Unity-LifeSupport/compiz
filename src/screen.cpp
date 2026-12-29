@@ -815,6 +815,8 @@ PrivateScreen::processEvents ()
     if (pluginManager.isDirtyPluginList ())
     {
 	eventManager.resetPossibleTap();
+	/* a plugin is taken from and given to the windows in the stack only */
+	windowManager.releaseDestroyed ();
 	pluginManager.updatePlugins (screen, optionGetActivePlugins());
     }
 
@@ -4774,6 +4776,16 @@ bool
 CompScreenImpl::shouldSerializePlugins ()
 {
     return privateScreen.optionGetDoSerialize ();
+}
+
+void
+cps::WindowManager::releaseDestroyed ()
+{
+    foreach (CompWindow *w, destroyedWindows)
+	while (w->priv->destroyRefCnt > 0)
+	    w->destroy ();
+
+    removeDestroyed ();
 }
 
 void
